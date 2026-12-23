@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Pekan Efektif, HES & HEB - TA 2026/2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+      }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-white/20 text-xs font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-sm">TA 2026/2027</span>
+          <span class="bg-emerald-400/20 text-emerald-100 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-300/30">5 Hari Sekolah</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
+          Kalkulator Pekan Efektif, HES & HEB
+        </h1>
+        <p class="text-blue-100 text-sm mt-0.5">
+          Berdasarkan Kalender Pendidikan PAUD, SD, & SMP Tahun Ajaran 2026/2027
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="resetToDefault()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-medium transition border border-white/20">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          Reset Data Asli
+        </button>
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-indigo-700 hover:bg-blue-50 text-sm font-semibold shadow-sm transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Cetak Laporan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print Header (Only visible when printing) -->
+  <div class="hidden print:block text-center mb-6 pt-4 border-b-2 border-slate-800 pb-4">
+    <h1 class="text-xl font-bold uppercase">Rincian Pekan Efektif, Hari Efektif Sekolah (HES) & Hari Efektif Belajar (HEB)</h1>
+    <p class="text-sm font-medium">Kalender Pendidikan Tahun Ajaran 2026/2027 • Jenjang PAUD, SD, & SMP (5 Hari Sekolah)</p>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Filter & Info Bar -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+      <!-- Semester Tabs -->
+      <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1 rounded-xl w-fit">
+        <button id="tab-sem1" onclick="setSemester('sem1')" class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-indigo-700 shadow-sm">
+          Semester I (Ganjil)
+        </button>
+        <button id="tab-sem2" onclick="setSemester('sem2')" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          Semester II (Genap)
+        </button>
+        <button id="tab-all" onclick="setSemester('all')" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          1 Tahun Penuh
+        </button>
+      </div>
+
+      <!-- JP Calculator Input -->
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="jp-per-week" class="text-sm font-medium text-slate-600 flex items-center gap-1.5">
+          <i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i>
+          Alokasi JP / Pekan:
+        </label>
+        <input id="jp-per-week" type="number" min="1" max="50" value="4" oninput="renderAll()"
+               class="w-20 px-3 py-1.5 text-center font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <span class="text-xs text-slate-500">JP (Jam Pelajaran)</span>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pekan</span>
+          <span class="p-1.5 rounded-lg bg-slate-100 text-slate-600 no-print"><i data-lucide="calendar" class="w-4 h-4"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="stat-total-pekan" class="text-3xl font-extrabold text-slate-800">0</span>
+          <span class="text-sm font-medium text-slate-500">pekan</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200/80 bg-gradient-to-br from-white to-emerald-50/40 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Pekan Efektif</span>
+          <span class="p-1.5 rounded-lg bg-emerald-100 text-emerald-700 no-print"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="stat-pekan-efektif" class="text-3xl font-extrabold text-emerald-700">0</span>
+          <span class="text-sm font-medium text-emerald-600">pekan</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200/80 bg-gradient-to-br from-white to-rose-50/40 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-rose-700 uppercase tracking-wider">Tidak Efektif</span>
+          <span class="p-1.5 rounded-lg bg-rose-100 text-rose-700 no-print"><i data-lucide="x-circle" class="w-4 h-4"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="stat-pekan-tidak-efektif" class="text-3xl font-extrabold text-rose-700">0</span>
+          <span class="text-sm font-medium text-rose-600">pekan</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-200/80 bg-gradient-to-br from-white to-blue-50/40 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-blue-700 uppercase tracking-wider">HES</span>
+          <span class="p-1.5 rounded-lg bg-blue-100 text-blue-700 no-print"><i data-lucide="school" class="w-4 h-4"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="stat-hes" class="text-3xl font-extrabold text-blue-700">0</span>
+          <span class="text-sm font-medium text-blue-600">hari</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">Hari Efektif Sekolah</p>
+      </div>
+
+      <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50/50 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-indigo-700 uppercase tracking-wider">HEB & Total JP</span>
+          <span class="p-1.5 rounded-lg bg-indigo-100 text-indigo-700 no-print"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <div>
+            <span id="stat-heb" class="text-3xl font-extrabold text-indigo-700">0</span>
+            <span class="text-xs font-medium text-indigo-600">hari</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div>
+            <span id="stat-total-jp" class="text-xl font-bold text-slate-800">0</span>
+            <span class="text-xs font-medium text-slate-500">JP</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">Hari Efektif Belajar</p>
+      </div>
+    </div>
+
+    <!-- Navigation View Tabs (Table vs Calendar) -->
+    <div class="flex items-center justify-between border-b border-slate-200 no-print">
+      <div class="flex gap-6">
+        <button id="view-table-btn" onclick="setView('table')" class="pb-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          Tabel Rincian & Kalkulator
+        </button>
+        <button id="view-calendar-btn" onclick="setView('calendar')" class="pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          Visualisasi Kalender 2026/2027
+        </button>
+      </div>
+      <div class="text-xs text-slate-500 hidden sm:block pb-2">
+        💡 Angka pada tabel dapat diedit langsung untuk penyesuaian sekolah.
+      </div>
+    </div>
+
+    <!-- VIEW 1: TABLE -->
+    <section id="view-table" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden print-shadow-none">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3.5 font-semibold w-10 text-center">No</th>
+                <th class="px-4 py-3.5 font-semibold">Bulan & Tahun</th>
+                <th class="px-3 py-3.5 font-semibold text-center">Jumlah<br>Pekan</th>
+                <th class="px-3 py-3.5 font-semibold text-center bg-rose-900/40">Pekan Tidak<br>Efektif</th>
+                <th class="px-3 py-3.5 font-semibold text-center bg-emerald-900/40">Pekan<br>Efektif</th>
+                <th class="px-3 py-3.5 font-semibold text-center bg-blue-900/40">HES<br>(Hari)</th>
+                <th class="px-3 py-3.5 font-semibold text-center bg-indigo-900/40">HEB<br>(Hari)</th>
+                <th class="px-3 py-3.5 font-semibold text-center">Total JP<br>(Pekan × JP)</th>
+                <th class="px-4 py-3.5 font-semibold">Keterangan / Kegiatan Utama</th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+            <tfoot id="table-foot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+              <!-- Populated by JS -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Source Comparison Box -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 print-shadow-none">
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+            <i data-lucide="file-check" class="w-4 h-4 text-emerald-600"></i>
+            Acuan Resmi Dokumen Sumber (TA 2026/2027)
+          </h3>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="font-bold text-indigo-700 mb-1.5">Semester I (Juli–Des 2026)</div>
+              <div class="space-y-1 text-slate-600">
+                <div class="flex justify-between"><span>Pekan Efektif Belajar:</span> <strong class="text-slate-900">20 pekan</strong></div>
+                <div class="flex justify-between"><span>Hari Efektif Sekolah (HES):</span> <strong class="text-slate-900">116 hari</strong></div>
+                <div class="flex justify-between"><span>Hari Efektif Belajar (HEB):</span> <strong class="text-slate-900">104 hari</strong></div>
+              </div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="font-bold text-indigo-700 mb-1.5">Semester II (Jan–Juni 2027)</div>
+              <div class="space-y-1 text-slate-600">
+                <div class="flex justify-between"><span>Pekan Efektif Belajar:</span> <strong class="text-slate-900">18 pekan</strong></div>
+                <div class="flex justify-between"><span>Hari Efektif Sekolah (HES):</span> <strong class="text-slate-900">96 hari</strong></div>
+                <div class="flex justify-between"><span>Hari Efektif Belajar (HEB):</span> <strong class="text-slate-900">90 hari</strong></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3">
+            *Catatan pada dokumen: TK/PAUD dapat menyesuaikan di hari libur sekolah.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 print-shadow-none">
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+            <i data-lucide="calendar-x" class="w-4 h-4 text-rose-600"></i>
+            Daftar Hari Libur & Cuti Bersama
+          </h3>
+          <div class="max-h-40 overflow-y-auto pr-2 space-y-1.5 text-xs" id="holiday-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: VISUAL CALENDAR -->
+    <section id="view-calendar" class="hidden space-y-6">
+      <!-- Legend -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Keterangan Warna Kalender</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-red-600 inline-block shrink-0"></span> Libur / Akhir Pekan / Cuti Bersama</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-yellow-300 inline-block shrink-0 border border-yellow-400"></span> Libur Semester / Pra MPLS</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-orange-200 inline-block shrink-0 border border-orange-300"></span> Awal TA & MPLS</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-emerald-400 inline-block shrink-0"></span> Persiapan KBM Sem I & II</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-slate-400 inline-block shrink-0"></span> Ujian Tengah Semester (UTS)</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-amber-600 inline-block shrink-0"></span> Perkiraan TKA SMP & SD</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-fuchsia-500 inline-block shrink-0"></span> Pelaksanaan US SMP & SD</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-purple-700 inline-block shrink-0"></span> Ujian Susulan</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-teal-300 inline-block shrink-0"></span> Pengelolaan Nilai Ujian</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-blue-950 inline-block shrink-0"></span> Penyerahan Rapor</div>
+        </div>
+      </div>
+
+      <!-- Mini Calendar Grid -->
+      <div id="calendar-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 no-print">
+    Aplikasi Kalkulator Pekan Efektif, HES & HEB • Tahun Ajaran 2026/2027 • 5 Hari Sekolah
+  </footer>
+
+  <script>
+    // Data sumber berdasarkan Kalender Pendidikan TA 2026/2027 (5 Hari Sekolah)
+    const DEFAULT_MONTHS = [
+      // Semester I (Ganjil)
+      {
+        id: '2026-07', semester: 'sem1', name: 'Juli 2026', year: 2026, monthIndex: 6,
+        totalWeeks: 5, ineffectiveWeeks: 3, effectiveWeeks: 2,
+        hes: 15, heb: 12,
+        notes: 'Libur Sem II (1-10), Awal TA & MPLS (13-15), Persiapan KBM (16)'
+      },
+      {
+        id: '2026-08', semester: 'sem1', name: 'Agustus 2026', year: 2026, monthIndex: 7,
+        totalWeeks: 4, ineffectiveWeeks: 0, effectiveWeeks: 4,
+        hes: 19, heb: 19,
+        notes: 'HUT RI (17), Maulid Nabi Muhammad SAW (25)'
+      },
+      {
+        id: '2026-09', semester: 'sem1', name: 'September 2026', year: 2026, monthIndex: 8,
+        totalWeeks: 5, ineffectiveWeeks: 0, effectiveWeeks: 5,
+        hes: 22, heb: 22,
+        notes: 'Hari efektif belajar penuh'
+      },
+      {
+        id: '2026-10', semester: 'sem1', name: 'Oktober 2026', year: 2026, monthIndex: 9,
+        totalWeeks: 4, ineffectiveWeeks: 0, effectiveWeeks: 4,
+        hes: 22, heb: 22,
+        notes: 'Ujian Tengah Semester I (5-9)'
+      },
+      {
+        id: '2026-11', semester: 'sem1', name: 'November 2026', year: 2026, monthIndex: 10,
+        totalWeeks: 4, ineffectiveWeeks: 0, effectiveWeeks: 4,
+        hes: 21, heb: 21,
+        notes: 'Persiapan KBM / Ujian (30)'
+      },
+      {
+        id: '2026-12', semester: 'sem1', name: 'Desember 2026', year: 2026, monthIndex: 11,
+        totalWeeks: 5, ineffectiveWeeks: 4, effectiveWeeks: 1,
+        hes: 17, heb: 8,
+        notes: 'Ujian Tulis/Praktek/Susulan, Nilai, Rapor (23), Natal (24-25), Libur Sem I (21-31)'
+      },
+      // Semester II (Genap)
+      {
+        id: '2027-01', semester: 'sem2', name: 'Januari 2027', year: 2027, monthIndex: 0,
+        totalWeeks: 4, ineffectiveWeeks: 1, effectiveWeeks: 3,
+        hes: 15, heb: 15,
+        notes: 'Tahun Baru (1), Isra Mi\'raj (5), Libur Sem I (4-8), Persiapan KBM (11)'
+      },
+      {
+        id: '2027-02', semester: 'sem2', name: 'Februari 2027', year: 2027, monthIndex: 1,
+        totalWeeks: 4, ineffectiveWeeks: 1, effectiveWeeks: 3,
+        hes: 15, heb: 15,
+        notes: 'Tahun Baru Imlek (6), Perkiraan Libur Awal Ramadhan (8-13)'
+      },
+      {
+        id: '2027-03', semester: 'sem2', name: 'Maret 2027', year: 2027, monthIndex: 2,
+        totalWeeks: 5, ineffectiveWeeks: 2, effectiveWeeks: 3,
+        hes: 12, heb: 12,
+        notes: 'Nyepi (9), Idul Fitri 1447 H (10-11), Libur Idul Fitri (8,12,15-20), Wafat Yesus (26), Paskah (28)'
+      },
+      {
+        id: '2027-04', semester: 'sem2', name: 'April 2027', year: 2027, monthIndex: 3,
+        totalWeeks: 4, ineffectiveWeeks: 0, effectiveWeeks: 4,
+        hes: 22, heb: 22,
+        notes: 'UTS II (5-9), Perkiraan TKA SMP & SD (12-23)'
+      },
+      {
+        id: '2027-05', semester: 'sem2', name: 'Mei 2027', year: 2027, monthIndex: 4,
+        totalWeeks: 4, ineffectiveWeeks: 1, effectiveWeeks: 3,
+        hes: 13, heb: 13,
+        notes: 'Hari Buruh (1), Kenaikan Yesus (6), US SMP & SD (10-14), Idul Adha (16-17), Waisak (20)'
+      },
+      {
+        id: '2027-06', semester: 'sem2', name: 'Juni 2027', year: 2027, monthIndex: 5,
+        totalWeeks: 4, ineffectiveWeeks: 2, effectiveWeeks: 2,
+        hes: 18, heb: 13,
+        notes: 'Hari Lahir Pancasila (1), Tahun Baru Islam (6), Ujian/Nilai, Rapor (25), Libur Sem II (28-30)'
+      }
+    ];
+
+    const HOLIDAYS = [
+      { date: '17 Agustus 2026', name: 'Hari Kemerdekaan Republik Indonesia' },
+      { date: '25 Agustus 2026', name: 'Maulid Nabi Muhammad SAW' },
+      { date: '24 Des 2026', name: 'Cuti Bersama Hari Raya Natal' },
+      { date: '25 Des 2026', name: 'Hari Raya Natal' },
+      { date: '1 Januari 2027', name: 'Tahun Baru Masehi' },
+      { date: '5 Januari 2027', name: 'Isra Mi\'raj' },
+      { date: '6 Februari 2027', name: 'Tahun Baru Imlek' },
+      { date: '8–13 Februari 2027', name: 'Perkiraan Libur Awal Ramadhan' },
+      { date: '9 Maret 2027', name: 'Hari Raya Nyepi' },
+      { date: '10–11 Maret 2027', name: 'Hari Raya Idul Fitri 1447 H' },
+      { date: '8, 12, 15–20 Maret 2027', name: 'Perkiraan Libur Idul Fitri' },
+      { date: '26 Maret 2027', name: 'Wafat Yesus Kristus (Jumat Agung)' },
+      { date: '28 Maret 2027', name: 'Kebangkitan Yesus Kristus (Paskah)' },
+      { date: '1 Mei 2027', name: 'Hari Buruh' },
+      { date: '6 Mei 2027', name: 'Kenaikan Yesus Kristus' },
+      { date: '16 Mei 2027', name: 'Idul Adha 1448 H' },
+      { date: '17 Mei 2027', name: 'Perkiraan Cuti Bersama Idul Adha' },
+      { date: '20 Mei 2027', name: 'Hari Raya Waisak' },
+      { date: '1 Juni 2027', name: 'Hari Lahir Pancasila' },
+      { date: '6 Juni 2027', name: 'Tahun Baru Islam 1449 H' }
+    ];
+
+    // Special date color map for visual calendar (YYYY-MM-DD => tailwind bg class)
+    const SPECIAL_DATES = {
+      // Juli 2026
+      '2026-07-01': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-02': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-03': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-06': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-07': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-08': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-09': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-10': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-07-13': 'bg-orange-200 text-slate-900 font-bold',
+      '2026-07-14': 'bg-orange-200 text-slate-900 font-bold',
+      '2026-07-15': 'bg-orange-200 text-slate-900 font-bold',
+      '2026-07-16': 'bg-emerald-500 text-white font-bold',
+      // Agustus 2026
+      '2026-08-17': 'bg-red-600 text-white font-bold',
+      '2026-08-25': 'bg-red-600 text-white font-bold',
+      // Oktober 2026
+      '2026-10-05': 'bg-slate-400 text-white font-bold',
+      '2026-10-06': 'bg-slate-400 text-white font-bold',
+      '2026-10-07': 'bg-slate-400 text-white font-bold',
+      '2026-10-08': 'bg-slate-400 text-white font-bold',
+      '2026-10-09': 'bg-slate-400 text-white font-bold',
+      // November 2026
+      '2026-11-30': 'bg-emerald-400 text-slate-900 font-bold',
+      // Desember 2026
+      '2026-12-01': 'bg-emerald-400 text-slate-900 font-bold',
+      '2026-12-02': 'bg-emerald-400 text-slate-900 font-bold',
+      '2026-12-03': 'bg-emerald-400 text-slate-900 font-bold',
+      '2026-12-04': 'bg-emerald-400 text-slate-900 font-bold',
+      '2026-12-07': 'bg-slate-400 text-white font-bold',
+      '2026-12-08': 'bg-slate-400 text-white font-bold',
+      '2026-12-09': 'bg-slate-400 text-white font-bold',
+      '2026-12-10': 'bg-slate-400 text-white font-bold',
+      '2026-12-11': 'bg-slate-400 text-white font-bold',
+      '2026-12-14': 'bg-purple-700 text-white font-bold',
+      '2026-12-15': 'bg-purple-700 text-white font-bold',
+      '2026-12-16': 'bg-teal-300 text-slate-900 font-bold',
+      '2026-12-17': 'bg-teal-300 text-slate-900 font-bold',
+      '2026-12-18': 'bg-teal-300 text-slate-900 font-bold',
+      '2026-12-21': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-12-22': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-12-23': 'bg-blue-950 text-white font-bold',
+      '2026-12-24': 'bg-red-600 text-white font-bold',
+      '2026-12-25': 'bg-red-600 text-white font-bold',
+      '2026-12-28': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-12-29': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-12-30': 'bg-yellow-300 text-slate-900 font-bold',
+      '2026-12-31': 'bg-yellow-300 text-slate-900 font-bold',
+      // Januari 2027
+      '2027-01-01': 'bg-red-600 text-white font-bold',
+      '2027-01-04': 'bg-yellow-300 text-slate-900 font-bold',
+      '2027-01-05': 'bg-red-600 text-white font-bold',
+      '2027-01-06': 'bg-yellow-300 text-slate-900 font-bold',
+      '2027-01-07': 'bg-yellow-300 text-slate-900 font-bold',
+      '2027-01-08': 'bg-yellow-300 text-slate-900 font-bold',
+      '2027-01-11': 'bg-emerald-500 text-white font-bold',
+      // Februari 2027
+      '2027-02-06': 'bg-red-600 text-white font-bold',
+      '2027-02-08': 'bg-red-600 text-white font-bold',
+      '2027-02-09': 'bg-red-600 text-white font-bold',
+      '2027-02-10': 'bg-red-600 text-white font-bold',
+      '2027-02-11': 'bg-red-600 text-white font-bold',
+      '2027-02-12': 'bg-red-600 text-white font-bold',
+      // Maret 2027
+      '2027-03-08': 'bg-red-600 text-white font-bold',
+      '2027-03-09': 'bg-red-600 text-white font-bold',
+      '2027-03-10': 'bg-red-600 text-white font-bold',
+      '2027-03-11': 'bg-red-600 text-white font-bold',
+      '2027-03-12': 'bg-red-600 text-white font-bold',
+      '2027-03-15': 'bg-red-600 text-white font-bold',
+      '2027-03-16': 'bg-red-600 text-white font-bold',
+      '2027-03-17': 'bg-red-600 text-white font-bold',
+      '2027-03-18': 'bg-red-600 text-white font-bold',
+      '2027-03-19': 'bg-red-600 text-white font-bold',
+      '2027-03-26': 'bg-red-600 text-white font-bold',
+      '2027-03-28': 'bg-red-600 text-white font-bold',
+      // April 2027
+      '2027-04-05': 'bg-slate-400 text-white font-bold',
+      '2027-04-06': 'bg-slate-400 text-white font-bold',
+      '2027-04-07': 'bg-slate-400 text-white font-bold',
+      '2027-04-08': 'bg-slate-400 text-white font-bold',
+      '2027-04-09': 'bg-slate-400 text-white font-bold',
+      '2027-04-12': 'bg-amber-600 text-white font-bold',
+      '2027-04-13': 'bg-amber-600 text-white font-bold',
+      '2027-04-14': 'bg-amber-600 text-white font-bold',
+      '2027-04-15': 'bg-amber-600 text-white font-bold',
+      '2027-04-16': 'bg-amber-600 text-white font-bold',
+      '2027-04-19': 'bg-amber-600 text-white font-bold',
+      '2027-04-20': 'bg-amber-600 text-white font-bold',
+      '2027-04-21': 'bg-amber-600 text-white font-bold',
+      '2027-04-22': 'bg-amber-600 text-white font-bold',
+      '2027-04-23': 'bg-amber-600 text-white font-bold',
+      // Mei 2027
+      '2027-05-01': 'bg-red-600 text-white font-bold',
+      '2027-05-06': 'bg-red-600 text-white font-bold',
+      '2027-05-10': 'bg-fuchsia-500 text-white font-bold',
+      '2027-05-11': 'bg-fuchsia-500 text-white font-bold',
+      '2027-05-12': 'bg-fuchsia-500 text-white font-bold',
+      '2027-05-13': 'bg-fuchsia-500 text-white font-bold',
+      '2027-05-14': 'bg-fuchsia-500 text-white font-bold',
+      '2027-05-17': 'bg-red-600 text-white font-bold',
+      '2027-05-20': 'bg-red-600 text-white font-bold',
+      // Juni 2027
+      '2027-06-01': 'bg-red-600 text-white font-bold',
+      '2027-06-07': 'bg-emerald-400 text-slate-900 font-bold',
+      '2027-06-08': 'bg-emerald-400 text-slate-900 font-bold',
+      '2027-06-09': 'bg-emerald-400 text-slate-900 font-bold',
+      '2027-06-10': 'bg-emerald-400 text-slate-900 font-bold',
+      '2027-06-11': 'bg-emerald-400 text-slate-900 font-bold',
+      '2027-06-14': 'bg-slate-400 text-white font-bold',
+      '2027-06-15': 'bg-slate-400 text-white font-bold',
+      '2027-06-16': 'bg-slate-400 text-white font-bold',
+      '2027-06-17': 'bg-slate-400 text-white font-bold',
+      '2027-06-18': 'bg-slate-400 text-white font-bold',
+      '2027-06-21': 'bg-purple-700 text-white font-bold',
+      '2027-06-22': 'bg-purple-700 text-white font-bold',
+      '2027-06-23': 'bg-teal-300 text-slate-900 font-bold',
+      '2027-06-24': 'bg-teal-300 text-slate-900 font-bold',
+      '2027-06-25': 'bg-blue-950 text-white font-bold',
+      '2027-06-28': 'bg-yellow-300 text-slate-900 font-bold',
+      '2027-06-29': 'bg-yellow-300 text-slate-900 font-bold',
+      '2027-06-30': 'bg-yellow-300 text-slate-900 font-bold'
+    };
+
+    let monthsData = JSON.parse(JSON.stringify(DEFAULT_MONTHS));
+    let currentSemester = 'sem1';
+    let currentView = 'table';
+
+    function setSemester(sem) {
+      currentSemester = sem;
+      ['sem1', 'sem2', 'all'].forEach(id => {
+        const btn = document.getElementById(`tab-${id}`);
+        if (id === sem) {
+          btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-indigo-700 shadow-sm';
+        } else {
+          btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+      renderAll();
+    }
+
+    function setView(view) {
+      currentView = view;
+      const tableSec = document.getElementById('view-table');
+      const calSec = document.getElementById('view-calendar');
+      const tableBtn = document.getElementById('view-table-btn');
+      const calBtn = document.getElementById('view-calendar-btn');
+
+      if (view === 'table') {
+        tableSec.classList.remove('hidden');
+        calSec.classList.add('hidden');
+        tableBtn.className = 'pb-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2';
+        calBtn.className = 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2';
+      } else {
+        tableSec.classList.add('hidden');
+        calSec.classList.remove('hidden');
+        calBtn.className = 'pb-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2';
+        tableBtn.className = 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2';
+        renderCalendars();
+      }
+    }
+
+    function updateField(monthId, field, value) {
+      const m = monthsData.find(item => item.id === monthId);
+      if (!m) return;
+      const num = Math.max(0, parseInt(value) || 0);
+      m[field] = num;
+
+      if (field === 'totalWeeks' || field === 'ineffectiveWeeks') {
+        m.effectiveWeeks = Math.max(0, m.totalWeeks - m.ineffectiveWeeks);
+      } else if (field === 'effectiveWeeks') {
+        m.ineffectiveWeeks = Math.max(0, m.totalWeeks - m.effectiveWeeks);
+      }
+      renderAll();
+    }
+
+    function resetToDefault() {
+      monthsData = JSON.parse(JSON.stringify(DEFAULT_MONTHS));
+      document.getElementById('jp-per-week').value = 4;
+      renderAll();
+    }
+
+    function getFilteredMonths() {
+      if (currentSemester === 'all') return monthsData;
+      return monthsData.filter(m => m.semester === currentSemester);
+    }
+
+    function renderAll() {
+      const list = getFilteredMonths();
+      const jpPerWeek = Math.max(1, parseInt(document.getElementById('jp-per-week').value) || 0);
+
+      let sumTotalWeeks = 0;
+      let sumIneffective = 0;
+      let sumEffective = 0;
+      let sumHES = 0;
+      let sumHEB = 0;
+
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
+
+      list.forEach((m, idx) => {
+        sumTotalWeeks += m.totalWeeks;
+        sumIneffective += m.ineffectiveWeeks;
+        sumEffective += m.effectiveWeeks;
+        sumHES += m.hes;
+        sumHEB += m.heb;
+
+        const rowJP = m.effectiveWeeks * jpPerWeek;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-center text-slate-500 font-medium">${idx + 1}</td>
+          <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
+            ${m.name}
+            <span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded ${m.semester === 'sem1' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'} no-print">
+              ${m.semester === 'sem1' ? 'Sem I' : 'Sem II'}
+            </span>
+          </td>
+          <td class="px-2 py-2 text-center">
+            <input type="number" min="0" max="6" value="${m.totalWeeks}"
+                   onchange="updateField('${m.id}', 'totalWeeks', this.value)"
+                   class="w-14 text-center py-1 rounded-md border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium bg-white" />
+          </td>
+          <td class="px-2 py-2 text-center bg-rose-50/30">
+            <input type="number" min="0" max="6" value="${m.ineffectiveWeeks}"
+                   onchange="updateField('${m.id}', 'ineffectiveWeeks', this.value)"
+                   class="w-14 text-center py-1 rounded-md border border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 font-semibold text-rose-700 bg-white" />
+          </td>
+          <td class="px-2 py-2 text-center bg-emerald-50/30">
+            <input type="number" min="0" max="6" value="${m.effectiveWeeks}"
+                   onchange="updateField('${m.id}', 'effectiveWeeks', this.value)"
+                   class="w-14 text-center py-1 rounded-md border border-emerald-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-bold text-emerald-700 bg-white" />
+          </td>
+          <td class="px-2 py-2 text-center bg-blue-50/30">
+            <input type="number" min="0" max="31" value="${m.hes}"
+                   onchange="updateField('${m.id}', 'hes', this.value)"
+                   class="w-14 text-center py-1 rounded-md border border-blue-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-semibold text-blue-700 bg-white" />
+          </td>
+          <td class="px-2 py-2 text-center bg-indigo-50/30">
+            <input type="number" min="0" max="31" value="${m.heb}"
+                   onchange="updateField('${m.id}', 'heb', this.value)"
+                   class="w-14 text-center py-1 rounded-md border border-indigo-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-indigo-700 bg-white" />
+          </td>
+          <td class="px-3 py-3 text-center font-bold text-slate-700">${rowJP} JP</td>
+          <td class="px-4 py-3 text-xs text-slate-600 leading-relaxed">${m.notes}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalJP = sumEffective * jpPerWeek;
+
+      document.getElementById('table-foot').innerHTML = `
+        <tr>
+          <td colspan="2" class="px-4 py-3.5 text-right uppercase text-xs tracking-wider">Jumlah Total</td>
+          <td class="px-3 py-3.5 text-center">${sumTotalWeeks}</td>
+          <td class="px-3 py-3.5 text-center text-rose-700">${sumIneffective}</td>
+          <td class="px-3 py-3.5 text-center text-emerald-700">${sumEffective}</td>
+          <td class="px-3 py-3.5 text-center text-blue-700">${sumHES}</td>
+          <td class="px-3 py-3.5 text-center text-indigo-700">${sumHEB}</td>
+          <td class="px-3 py-3.5 text-center text-indigo-800">${totalJP} JP</td>
+          <td class="px-4 py-3.5 text-xs font-normal text-slate-500">
+            ${currentSemester === 'sem1' ? 'Semester I (Ganjil)' : currentSemester === 'sem2' ? 'Semester II (Genap)' : 'Tahun Ajaran 2026/2027'}
+          </td>
+        </tr>
+      `;
+
+      // Update Summary Cards
+      document.getElementById('stat-total-pekan').textContent = sumTotalWeeks;
+      document.getElementById('stat-pekan-efektif').textContent = sumEffective;
+      document.getElementById('stat-pekan-tidak-efektif').textContent = sumIneffective;
+      document.getElementById('stat-hes').textContent = sumHES;
+      document.getElementById('stat-heb').textContent = sumHEB;
+      document.getElementById('stat-total-jp').textContent = totalJP;
+
+      if (currentView === 'calendar') {
+        renderCalendars();
+      }
+    }
+
+    function renderHolidays() {
+      const container = document.getElementById('holiday-list');
+      container.innerHTML = HOLIDAYS.map(h => `
+        <div class="flex items-start gap-2.5 py-1 border-b border-slate-100 last:border-0">
+          <span class="w-2 h-2 rounded-full bg-red-600 mt-1.5 shrink-0"></span>
+          <div class="flex-1">
+            <span class="font-semibold text-slate-800">${h.date}</span>
+            <span class="text-slate-500"> — ${h.name}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCalendars() {
+      const container = document.getElementById('calendar-grid');
+      const list = getFilteredMonths();
+      const dayHeaders = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
+
+      container.innerHTML = list.map(m => {
+        const firstDay = new Date(m.year, m.monthIndex, 1).getDay(); // 0=Minggu
+        const daysInMonth = new Date(m.year, m.monthIndex + 1, 0).getDate();
+
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) {
+          cells += `<div class="h-7"></div>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dayOfWeek = (firstDay + d - 1) % 7;
+          const dateStr = `${m.year}-${String(m.monthIndex + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          let cellClass = 'text-slate-700 bg-white';
+
+          if (SPECIAL_DATES[dateStr]) {
+            cellClass = SPECIAL_DATES[dateStr];
+          } else if (dayOfWeek === 0 || dayOfWeek === 6) {
+            // Minggu & Sabtu libur (5 Hari Sekolah)
+            cellClass = 'bg-red-600 text-white font-semibold';
+          }
+
+          cells += `
+            <div class="h-7 flex items-center justify-center rounded text-xs border border-slate-100 ${cellClass}">
+              ${d}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-slate-800 text-sm">${m.name}</h4>
+              <div class="flex gap-1.5 text-[10px] font-semibold">
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700">HES: ${m.hes}</span>
+                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">HEB: ${m.heb}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 mb-1">
+              ${dayHeaders.map((dh, idx) => `
+                <div class="text-center text-[11px] font-bold py-0.5 rounded ${idx === 0 || idx === 6 ? 'text-red-600 bg-red-50' : 'text-slate-500 bg-slate-100'}">${dh}</div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-1">
+              ${cells}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHolidays();
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

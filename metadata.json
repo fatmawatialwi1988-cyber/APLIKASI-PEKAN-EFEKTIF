@@ -1,0 +1,6 @@
+{
+  "name": "Kalkulator Pekan Efektif, HES & HEB 2026/2027",
+  "description": "Kalkulator interaktif Rincian Pekan Efektif (RPE), Hari Efektif Sekolah (HES), Hari Efektif Belajar (HEB), distribusi JP, dan kalender pendidikan TA 2026/2027 untuk guru PAUD, SD, dan SMP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
